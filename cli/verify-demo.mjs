@@ -1,8 +1,8 @@
 // Read-only cross-check. No signing material or wallet is required.
 import assert from 'node:assert/strict';
 import { Keypair, Networks, TransactionBuilder } from '@stellar/stellar-sdk';
-import demo from '../demo.json' with { type: 'json' };
-import { HORIZON, inspect } from '../horizon.mjs';
+import demo from '../public/demo.json' with { type: 'json' };
+import { HORIZON, inspect } from '../public/horizon.mjs';
 import { audit, epoch, utc } from '../public/windows.mjs';
 import { preflight } from './preflight.mjs';
 

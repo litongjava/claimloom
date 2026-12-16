@@ -52,6 +52,7 @@ textarea {font-size:12px;resize:vertical}
 #drift {font-size:14px;margin-bottom:14px}
 #drift .line {flex-wrap:wrap;gap:4px}
 #coverage {font:12px var(--mono);color:var(--deep)}
+#coverage.warning {color:var(--rust);background:var(--warm);padding:3px 7px;border-radius:6px}
 #choices {display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
 #choices button {display:grid;flex:1;min-width:80px;font-size:13px;border:1px solid var(--line);padding:6px 4px}
 #choices button[aria-pressed=true] {background:var(--deep);color:white}

@@ -1,10 +1,12 @@
-import { audit, epoch } from './public/windows.mjs';
+import { audit, epoch } from './windows.mjs';
 
 export const HORIZON = 'https://horizon-testnet.stellar.org';
 export const BALANCE_ID = /^00000000[0-9a-f]{64}$/;
 
 async function get(path, request) {
-  const res = await request(HORIZON + path, { signal: AbortSignal.timeout(12000), redirect: 'error' });
+  const res = await request(HORIZON + path, {
+    signal: AbortSignal.timeout(12000), redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer'
+  });
   if (res.status === 404 && path.startsWith('/claimable_balances/')) {
     throw new Error('Balance not found on Testnet. It may have been claimed or reset.');
   }

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { BALANCE_ID, discover, inspect } from './horizon.mjs';
-import demo from './demo.json' with { type: 'json' };
+import { BALANCE_ID, discover, inspect } from './public/horizon.mjs';
+import demo from './public/demo.json' with { type: 'json' };
 
 const files = new Map([['/', 'index.html'], ['/app.mjs', 'app.mjs'], ['/style.css', 'style.css'], ['/windows.mjs', 'windows.mjs']]);
 const types = { html: 'text/html', css: 'text/css', mjs: 'text/javascript' };
@@ -19,6 +19,8 @@ createServer(async (req, res) => {
   try {
     const file = files.get(req.url);
     if (file) return send(200, await readFile(new URL('./public/' + file, import.meta.url)), types[file.split('.').pop()]);
+    // Keep the loopback app same-origin. Static hosts serve public/horizon.mjs directly.
+    if (req.url === '/horizon.mjs') return send(200, await readFile(new URL('./local-api.mjs', import.meta.url)), types.mjs);
     if (req.url === '/demo.json') return send(200, demo);
     if (req.url === '/api/testnet') return send(200, await discover());
     const id = req.url.slice('/api/testnet/'.length);

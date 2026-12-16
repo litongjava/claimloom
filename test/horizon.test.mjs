@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discover, inspect, HORIZON } from '../horizon.mjs';
+import { discover, inspect, HORIZON } from '../public/horizon.mjs';
 
 const id = '00000000' + 'a'.repeat(64);
 const ledger = { sequence: 17, hash: 'b'.repeat(64), closed_at: '2026-12-20T00:00:00Z' };
@@ -12,6 +12,9 @@ const operation = { type: 'create_claimable_balance', transaction_hash: 'c'.repe
 function stub({ data = balance, height = '17', snapshot = ledger, ops = [operation] } = {}) {
   return async (url, options) => {
     assert.equal(options.method, undefined);
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.referrerPolicy, 'no-referrer');
+    assert.equal(options.redirect, 'error');
     if (url === `${HORIZON}/ledgers/17`) return Response.json(snapshot);
     if (url === `${HORIZON}/claimable_balances/${id}/operations?order=asc&limit=10`) {
       return ops ? Response.json({ _embedded: { records: ops } }) : new Response(null, { status: 503 });

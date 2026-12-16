@@ -6,11 +6,13 @@ Claimloom checks native Stellar claimable balances for grant operators, wallet d
 
 The web app shows exactly when each destination qualifies. The optional offline CLI checks unsigned Stellar transaction envelopes before signing. Neither component signs, submits, requests a wallet or takes custody of funds.
 
-[Watch the 66-second walkthrough](claimloom-demo.mp4) · English captions, no audio. Public Testnet records in the walkthrough are third-party examples, not team transactions.
+[Try the clock mismatch](https://litongjava.github.io/claimloom/#drift) · [Replay the project's grant](https://litongjava.github.io/claimloom/#replay) · [66-second walkthrough](claimloom-demo.mp4) (English captions, no audio). Public Testnet records in the video are third-party examples, not team transactions.
 
-## Run the web app
+## How to run
 
-Node.js 22.12+; no package installation, API key or environment file needed.
+**In a browser:** open the [clock mismatch](https://litongjava.github.io/claimloom/#drift). Select **30s early** (nobody can claim), **30s late** (both can claim), then **Align both deadlines** (61/61 clear). The planner and saved replay run in the browser. Only the Testnet inspector requests public records from Stellar Horizon. No wallet or install needed.
+
+**Locally:** from the repository root with Node.js 22.12+; no package installation, API key or environment file needed.
 
 ```sh
 npm start
@@ -18,9 +20,11 @@ npm start
 
 Open **http://127.0.0.1:4317/**. Use `PORT=5000 npm start` if needed. The server listens on loopback only. Plan and import work offline. Testnet inspection needs outbound HTTPS to [Stellar Testnet Horizon](https://horizon-testnet.stellar.org/).
 
+For a static deployment serve only `public/` over HTTPS with `.mjs` served as JavaScript. The hosted app reads Horizon directly and requires its `Latest-Ledger` response header. `npm start` instead routes those reads through its local `/api/testnet` endpoints. Both use the same [snapshot checks](public/horizon.mjs). If Horizon is unavailable, the saved replay is independent of live data.
+
 ## Verify the project's Testnet balance
 
-**Testnet inspector → Check Claimloom’s balance** checks this project’s own outstanding Testnet balance. **Import JSON → Replay Claimloom at creation** uses [the saved policy](demo.json) locally, even if the network resets. The replay is explicitly labeled as local input, not fresh chain data.
+**Testnet inspector → Check Claimloom’s balance** checks this project’s own outstanding Testnet balance. **Import JSON → Replay Claimloom at creation** uses [the saved policy](public/demo.json) locally, even if the network resets. The replay is explicitly labeled as local input, not fresh chain data.
 
 - [Creation transaction `b81c5261…34cfed9a`](https://horizon-testnet.stellar.org/transactions/b81c5261d8de826b30cbf788e9fbf3fb426606f44b71616f167798ae34cfed9a) · [ledger 6276791](https://horizon-testnet.stellar.org/ledgers/6276791) · [balance record](https://horizon-testnet.stellar.org/claimable_balances/0000000099740646729d70ca0ba36fa03b4cb78b65cab41a564a042e1f602e0562eef56f).
 - A separate one-off test harness used two disposable Friendbot-funded identities. It ran Claimloom’s unsigned preflight, then created **1 test XLM** at `2026-12-16 07:53:29 UTC`. The recipient's relative 600-second window ends at `08:03:29 UTC`, exactly when the complementary treasury predicate begins. No claim was submitted. Neither identity's secret was retained; eligibility is not a claim or a transfer.

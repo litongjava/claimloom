@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { discover, inspect } from '../horizon.mjs';
+import { discover, inspect } from '../public/horizon.mjs';
 import { audit, epoch } from '../public/windows.mjs';
 
 const sample = await discover();

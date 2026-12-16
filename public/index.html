@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Claimloom — Stellar payout inspector</title>
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.mjs"></script>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
 </head>
 <body>
   <header><div class="wrap header">
-    <a class="brand" href="/" aria-label="Claimloom home">
+    <a class="brand" href="./" aria-label="Claimloom home">
       <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
         <rect width="36" height="36" rx="10" fill="#143e35"/>
         <g stroke-width="3" stroke-linecap="round">
@@ -55,7 +57,7 @@
           <div class="line"><h2>Stellar Testnet</h2><small class="badge">Horizon</small></div>
           <p>Inspect our 1 test XLM balance or scan up to 100 recent public records. The scan includes third-party balances.</p>
           <button id="demo" class="secondary">Check Claimloom’s balance</button>
-          <p class="hint">Our demo: a 10-minute recipient window, then a treasury refund. No claim was submitted.</p>
+          <p class="hint">Our demo: a 10-minute recipient window, then a treasury refund. No claim was submitted. <a href="#replay">Replay at creation</a> without Horizon.</p>
           <form id="lookup">
             <label for="balance">Public balance ID</label>
             <input id="balance" placeholder="00000000…" autocomplete="off" spellcheck="false" required>
@@ -108,7 +110,7 @@
         </section>
       </article>
     </div>
-    <footer><span>Claimloom &nbsp; / &nbsp; Stellar payout inspector</span><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0023.md" target="_blank" rel="noopener">CAP-0023 ↗</a></footer>
+    <footer><a href="https://github.com/litongjava/claimloom" target="_blank" rel="noopener">Source &amp; CLI ↗</a><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0023.md" target="_blank" rel="noopener">CAP-0023 ↗</a></footer>
   </main>
 </body>
 </html>
