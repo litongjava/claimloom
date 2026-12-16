@@ -1,4 +1,5 @@
 import { audit, creationRanges, epoch, payout, utc } from './windows.mjs';
+import { discover as scanBalances, inspect as checkBalance } from './horizon.mjs';
 
 const $ = id => document.getElementById(id);
 const all = selector => [...document.querySelectorAll(selector)];
@@ -64,6 +65,10 @@ function verdict({ windows, neverEligible }) {
   } else {
     headline = windows.length === 1 ? 'One eligible claimant throughout' : 'Clean handoff';
     reason = 'Exactly one predicate is true at every second from the audit start. No overlap or gap.';
+    if (current.stress?.ranges.some(r => r.risks.length)) {
+      headline = 'Clean only at the selected creation time';
+      reason = 'Try an earlier or later creation time above. The two deadlines can separate.';
+    }
   }
   const risks = windows.filter(w => w.kind !== 'single').length;
   $('headline').textContent = headline;
@@ -171,9 +176,10 @@ function drift(input, stress) {
   const { target, ranges } = stress;
   const count = ranges.reduce((sum, r) => sum + (r.risks.length ? 0 : Number(r.through) - Number(r.from) + 1), 0);
   $('coverage').textContent = `${count} / 61 seconds clear`;
+  $('coverage').classList.toggle('warning', count !== 61);
   const fixed = input.claimants[1].predicate.not.abs_before_epoch;
   $('clocks').textContent = fixed
-    ? `Refund fixed at ${utc(fixed)}. Recipient expiry moves with creation. Check a creation time below.`
+    ? `Refund fixed at ${utc(fixed)}. Recipient expiry moves with creation. ${61 - count} of 61 possible creation times have a gap or race. Select a time to see its result.`
     : 'Both deadlines move together. Check what happens if the creation ledger closes up to 30 seconds early or late.';
   const times = new Set([Number(target) - 30, Number(target), Number(target) + 30]);
   for (const r of ranges) if (!r.risks.length) times.add(Number(r.from));
@@ -210,6 +216,7 @@ function plan() {
 }
 
 function replay() {
+  requestNo++;
   try {
     if ($('json').value.length > 100000) throw new Error('Use a policy smaller than 100,000 characters.');
     const raw = JSON.parse($('json').value);
@@ -225,13 +232,6 @@ function example() {
   ] };
   $('json').value = JSON.stringify(input, null, 2);
   replay();
-}
-
-async function get(path) {
-  const response = await fetch('/api/testnet' + path);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Unable to read this snapshot.');
-  return data;
 }
 
 function records() {
@@ -258,7 +258,7 @@ async function inspect(id, expectedHash) {
   if (!/^00000000[0-9a-f]{64}$/.test(id)) return empty('Use a public 72-character balance ID beginning with 00000000.', true);
   empty('Checking balance, snapshot ledger and creation history…');
   try {
-    const data = await get('/' + id);
+    const data = await checkBalance(id);
     if (ticket !== requestNo) return;
     if (expectedHash && data.evidence.creation?.hash !== expectedHash) {
       throw new Error('Creation history unavailable or changed. Try the local replay under Import JSON.');
@@ -270,8 +270,11 @@ async function inspect(id, expectedHash) {
 
 async function demo(live) {
   const ticket = ++requestNo;
+  empty('Loading Claimloom’s saved example…');
   try {
-    const fixture = await (await fetch('/demo.json')).json();
+    const response = await fetch('./demo.json');
+    if (!response.ok) throw new Error('Could not load the saved example.');
+    const fixture = await response.json();
     if (ticket !== requestNo) return;
     if (live) return inspect(fixture.balanceId, fixture.transaction);
     $('json').value = JSON.stringify(fixture.input, null, 2);
@@ -285,7 +288,7 @@ async function discover() {
   $('balance').value = '';
   empty('Reading up to 100 public Testnet balances…');
   try {
-    const result = await get('');
+    const result = await scanBalances();
     if (ticket !== requestNo) return;
     scan = result;
     $('filter').value = 'all';
@@ -305,7 +308,10 @@ function switchMode(next) {
   $('evidence').open = false;
   if (next === 'plan') plan();
   if (next === 'live') empty('Scan public Testnet balances or paste a balance ID to begin.');
-  if (next === 'import') $('json').value ? replay() : example();
+  if (next === 'import') {
+    if (location.hash === '#replay') demo(false);
+    else $('json').value ? replay() : example();
+  }
 }
 
 $('download').onclick = () => {
@@ -316,7 +322,10 @@ $('download').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-all('[data-mode]').forEach(b => b.onclick = () => switchMode(b.dataset.mode));
+all('[data-mode]').forEach(b => b.onclick = () => {
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  switchMode(b.dataset.mode);
+});
 all('[data-step]').forEach(b => b.onclick = () => probe(Number(b.dataset.step)));
 all('#plan input').forEach(el => el.oninput = plan);
 $('clock').onchange = plan;
@@ -329,10 +338,24 @@ $('replay').onclick = replay;
 $('example').onclick = example;
 $('demo').onclick = () => demo(true);
 $('demo-replay').onclick = () => demo(false);
-$('json').oninput = () => empty('Recompute to see results for your edited policy.');
+$('json').oninput = () => { requestNo++; empty('Recompute to see results for your edited policy.'); };
 $('balance').oninput = () => { requestNo++; empty('Inspect to check this balance on Testnet.'); };
 $('scan').onclick = discover;
 $('filter').onchange = records;
 $('lookup').onsubmit = event => { event.preventDefault(); inspect($('balance').value.trim().toLowerCase()); };
 $('start').value = new Date(Date.now() + 86400000).toISOString().slice(0, 10) + 'T00:00:00';
-plan();
+
+// Only named local scenarios can be opened from links. No network lookups from URL input.
+function openExample() {
+  if (location.hash === '#replay') {
+    switchMode('import');
+  } else {
+    if (location.hash === '#drift') {
+      $('offset').value = 0;
+      $('clock').value = 'fixed';
+    }
+    switchMode('plan');
+  }
+}
+window.addEventListener('hashchange', openExample);
+openExample();
