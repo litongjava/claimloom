@@ -1,5 +1,7 @@
 # Claimloom
 
+[MIT License](LICENSE)
+
 **Who can claim a Stellar grant if the creation ledger closes a few seconds late?**
 
 Claimloom checks native Stellar claimable balances for grant operators, wallet developers and payout reviewers. A balance pays out **once**, not once per claimant. A treasury that becomes eligible too soon can race the intended recipient for the full amount. A refund that opens too late can leave everyone waiting.
