@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Claimloom — Stellar payout inspector</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap header">
+    <a class="brand" href="/" aria-label="Claimloom home">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#143e35"/>
+        <g stroke-width="3" stroke-linecap="round">
+          <path d="M8 12h6c6 0 4 12 10 12h4M8 18h4c6 0 4 11 10 11" stroke="#e7faac"/>
+          <path d="M8 24h4c6 0 6-16 12-16h4M23 16h5" stroke="#71d9ba"/>
+        </g>
+      </svg>Claimloom
+    </a>
+    <nav aria-label="Workspace">
+      <button data-mode="plan" aria-pressed="true">Plan a payout</button>
+      <button data-mode="live" aria-pressed="false">Testnet inspector</button>
+      <button data-mode="import" aria-pressed="false">Import JSON</button>
+    </nav>
+    <span class="readonly"><span></span>Read only · No wallet</span>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div class="eyebrow">Stellar &nbsp;/&nbsp; Claimable balances</div>
+      <h1>Who can claim the payout?</h1>
+      <p>Catch competing claims and dead time before a grant leaves your treasury.</p>
+    </div>
+    <div class="workspace">
+      <aside class="card" aria-label="Audit source">
+        <section id="plan">
+          <div class="line"><h2>Grant handoff</h2><small class="badge">Scenario</small></div>
+          <p>A recipient has a deadline. The treasury can reclaim the full balance if it’s still there.</p>
+          <label for="start">Target creation · UTC</label>
+          <input id="start" type="datetime-local" step="1" required>
+          <label for="hours">Recipient window · hours</label>
+          <input id="hours" type="number" value="24" min="1" max="720" required>
+          <label for="offset">Refund offset · seconds</label>
+          <input id="offset" type="number" value="-3600" min="-86400" max="86400" required>
+          <div class="presets" aria-label="Offset presets">
+            <button data-offset="-3600">−1 hour</button><button data-offset="0">On time</button><button data-offset="3600">+1 hour</button>
+          </div>
+          <p class="hint">Negative starts the refund early. Positive delays it past expiry.</p>
+          <label for="clock">Refund clock</label>
+          <select id="clock"><option value="relative">Relative to actual creation</option><option value="fixed">Fixed UTC · test ledger drift</option></select>
+          <button class="primary" id="align">Align both deadlines <span>→</span></button>
+          <p class="hint">Align sets both clocks relative to the creation ledger. It edits this plan only.</p>
+        </section>
+        <section id="live" hidden>
+          <div class="line"><h2>Stellar Testnet</h2><small class="badge">Horizon</small></div>
+          <p>Inspect our 1 test XLM balance or scan up to 100 recent public records. The scan includes third-party balances.</p>
+          <button id="demo" class="secondary">Check Claimloom’s balance</button>
+          <p class="hint">Our demo: a 10-minute recipient window, then a treasury refund. No claim was submitted.</p>
+          <form id="lookup">
+            <label for="balance">Public balance ID</label>
+            <input id="balance" placeholder="00000000…" autocomplete="off" spellcheck="false" required>
+            <button class="primary" type="submit">Inspect balance <span>→</span></button>
+          </form>
+          <button id="scan" class="secondary">Scan recent balances</button>
+          <div id="results" hidden>
+            <p id="scan-summary" class="hint"></p>
+            <label for="filter">Filter by future windows</label>
+            <select id="filter">
+              <option value="all">All balances</option><option value="race">Competing claims</option>
+              <option value="gap">Temporary gaps</option><option value="locked">No final claimant</option>
+              <option value="never">Unreachable claimants</option>
+            </select>
+            <div id="records"></div>
+          </div>
+        </section>
+        <section id="import" hidden>
+          <div class="line"><h2>Replay a policy</h2><small class="badge">Local</small></div>
+          <p>Paste a saved report, one CLI witness, or <code>from</code> and Horizon <code>claimants</code>. Use Unix seconds. No keys.</p>
+          <label for="json">Policy JSON</label>
+          <textarea rows="14" id="json" spellcheck="false"></textarea>
+          <button id="replay" class="primary">Recompute windows <span>→</span></button>
+          <button id="example" class="secondary">Load split-shift example</button>
+          <button id="demo-replay" class="secondary">Replay Claimloom at creation</button>
+          <p class="hint">Only the input is read. Saved findings and provenance aren’t trusted. Relative times require createdAt.</p>
+        </section>
+      </aside>
+      <article class="card analysis" aria-label="Audit results">
+        <div id="empty" role="status" hidden></div>
+        <section id="report" hidden>
+          <div class="line toolbar"><span id="source" class="eyebrow"></span><button id="download" class="textlink">↓ &nbsp;Save report</button></div>
+          <div id="drift" hidden>
+            <div class="line"><strong>Creation time stress test</strong><span id="coverage"></span></div>
+            <p id="clocks" class="hint"></p>
+            <div id="choices" aria-label="Select a creation second"></div>
+          </div>
+          <div id="verdict" aria-live="polite"><span class="mark" aria-hidden="true"></span><div><h2 id="headline"></h2><p id="reason"></p></div></div>
+          <div id="unreachable" hidden></div>
+          <div class="line"><h2>Eligibility map</h2><small class="muted">UTC · not to scale</small></div>
+          <p class="hint">Select a window to check its exact boundary. Each column starts at the second shown.</p>
+          <div class="scroll"><table id="matrix" aria-label="Eligible claimants by window"></table></div>
+          <div id="probe">
+            <div class="line"><strong>Boundary check</strong><div id="steps"><button data-step="-1">−1s</button><button data-step="0">At start</button><button data-step="1">+1s</button></div></div>
+            <div id="probe-time"></div><div id="owners"></div>
+          </div>
+          <details id="evidence" hidden><summary>Testnet evidence</summary><div id="proof"></div></details>
+          <details id="policy"><summary>Inspect policy JSON</summary><pre id="raw"></pre></details>
+          <p class="hint disclaimer">Conditional on the balance remaining unclaimed. Predicate eligibility is not execution: ledger timing, trustlines, authorization and account limits can still prevent a claim. Issuer clawback is outside this check.</p>
+        </section>
+      </article>
+    </div>
+    <footer><span>Claimloom &nbsp; / &nbsp; Stellar payout inspector</span><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0023.md" target="_blank" rel="noopener">CAP-0023 ↗</a></footer>
+  </main>
+</body>
+</html>

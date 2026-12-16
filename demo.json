@@ -1,0 +1,15 @@
+{
+  "network": "Stellar Testnet",
+  "transaction": "b81c5261d8de826b30cbf788e9fbf3fb426606f44b71616f167798ae34cfed9a",
+  "ledger": 6276791,
+  "ledgerHash": "8654958be2c349208a9813c9a7bb4d58894776ebb952689cf6352624cd1c3765",
+  "balanceId": "0000000099740646729d70ca0ba36fa03b4cb78b65cab41a564a042e1f602e0562eef56f",
+  "input": {
+    "from": "1797407609",
+    "createdAt": "1797407609",
+    "claimants": [
+      { "destination": "GDR7CLZMV5NC3OHIHPVZ6UWX6AKV3MXKAJZEETT5WJFUJYPFDLUGBO3M", "predicate": { "rel_before": "600" } },
+      { "destination": "GDKOXIKOSQPWO7PRKKYGQZ7KO7KRVHAHXHH4KR5LVOCG2WUMJTSBQQ4T", "predicate": { "not": { "rel_before": "600" } } }
+    ]
+  }
+}
