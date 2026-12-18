@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.250
+A Stellar grant pays out once. What happens if two people can claim it?
+
+00:00:05.250 --> 00:00:12.500
+The refund opens an hour early. Both parties qualify. The first successful claim wins.
+
+00:00:12.500 --> 00:00:20.250
+Even when the deadlines look aligned, a fixed refund and a relative window can drift apart.
+
+00:00:20.250 --> 00:00:26.000
+Close the ledger thirty seconds early, and neither party qualifies for half a minute.
+
+00:00:26.000 --> 00:00:31.250
+Close it thirty seconds late, and both can claim the entire grant.
+
+00:00:31.250 --> 00:00:36.750
+Align both rules to the same ledger. Now all sixty-one creation times work.
+
+00:00:36.750 --> 00:00:42.000
+Look one second before expiry. Only the recipient qualifies.
+
+00:00:42.000 --> 00:00:47.250
+At the cutoff, only the treasury can reclaim the grant, if it's still there.
+
+00:00:47.250 --> 00:00:53.750
+In this public Testnet sample, ten of a hundred balances showed overlapping windows.
+
+00:00:53.750 --> 00:01:00.000
+Follow each public example back to its balance, ledger and creation transaction.
+
+00:01:00.000 --> 00:01:06.000
+Claimloom catches even a one-second overlap before you sign. No wallet required.

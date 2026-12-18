@@ -8,7 +8,9 @@ Claimloom checks native Stellar claimable balances for grant operators, wallet d
 
 The web app shows exactly when each destination qualifies. The optional offline CLI checks unsigned Stellar transaction envelopes before signing. Neither component signs, submits, requests a wallet or takes custody of funds.
 
-[Try the clock mismatch](https://litongjava.github.io/claimloom/#drift) · [Replay the project's grant](https://litongjava.github.io/claimloom/#replay) · [66-second walkthrough](claimloom-demo.mp4) (English captions, no audio). Public Testnet records in the video are third-party examples, not team transactions.
+[Try the clock mismatch](https://litongjava.github.io/claimloom/#drift) · [Replay the project's grant](https://litongjava.github.io/claimloom/#replay) · [66-second narrated walkthrough](https://raw.githubusercontent.com/litongjava/claimloom/main/claimloom-demo.mp4) · [English captions](claimloom-demo.vtt)
+
+The walkthrough includes English narration synthesized with an authorized custom voice. The Testnet scan shows third-party examples, not team transactions.
 
 ## How to run
 
